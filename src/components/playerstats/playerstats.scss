@@ -118,3 +118,28 @@
 .playerStats-graph-buffer {
     color: #5dcaa5;
 }
+
+.playerStats-graph-network {
+    color: #85b7eb;
+}
+
+.playerStats-graph-needed {
+    color: #ef9f27;
+    stroke-dasharray: 3 2;
+}
+
+.playerStats-good {
+    color: #5dcaa5;
+}
+
+.playerStats-warning {
+    color: #ef9f27;
+}
+
+.playerStats-bad {
+    color: #f09595;
+}
+
+.playerStats-muted {
+    color: #999;
+}
