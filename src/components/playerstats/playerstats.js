@@ -1,7 +1,6 @@
 import { PluginType } from 'constants/pluginType';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
-import Events from 'utils/events';
 import { getReadableSize } from 'utils/file';
 
 import layoutManager from '../layoutManager';
@@ -467,20 +466,17 @@ function renderPlayerStats(instance, player) {
 }
 
 function bindEvents(instance, player) {
-    const localOnTimeUpdate = function () {
+    // Refresh on a timer rather than on timeupdate, which stops firing while paused
+    clearInterval(instance.refreshInterval);
+    instance.refreshInterval = setInterval(function () {
         renderPlayerStats(instance, player);
-    };
-
-    instance.onTimeUpdate = localOnTimeUpdate;
-    Events.on(player, 'timeupdate', localOnTimeUpdate);
+    }, 1000);
+    renderPlayerStats(instance, player);
 }
 
-function unbindEvents(instance, player) {
-    const localOnTimeUpdate = instance.onTimeUpdate;
-
-    if (localOnTimeUpdate) {
-        Events.off(player, 'timeupdate', localOnTimeUpdate);
-    }
+function unbindEvents(instance) {
+    clearInterval(instance.refreshInterval);
+    instance.refreshInterval = null;
 }
 
 class PlayerStats {
@@ -509,7 +505,7 @@ class PlayerStats {
             bindEvents(this, options.player);
         } else {
             this.element.classList.add('hide');
-            unbindEvents(this, options.player);
+            unbindEvents(this);
         }
     }
 
@@ -522,7 +518,7 @@ class PlayerStats {
 
         if (options) {
             this.options = null;
-            unbindEvents(this, options.player);
+            unbindEvents(this);
         }
 
         const elem = this.element;
