@@ -672,6 +672,7 @@
     "LabelBlastMessageInterval": "Alive message interval",
     "LabelBlastMessageIntervalHelp": "Determine the duration in seconds between blast alive messages.",
     "LabelBlockContentWithTags": "Block items with tags",
+    "LabelBufferHealth": "Buffer health",
     "LabelBuildVersion": "Build version",
     "LabelBundled": "Bundled",
     "LabelBitmapSubtitleAspectMode": "Bitmap subtitle aspect mode",

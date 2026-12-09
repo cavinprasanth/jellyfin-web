@@ -87,3 +87,34 @@
 .playerStats-stat-value {
     color: #ddd;
 }
+
+.playerStats-graph {
+    width: 7.5em;
+    height: 1.1em;
+    vertical-align: middle;
+    background: rgba(255, 255, 255, 0.06);
+
+    [dir="ltr"] & {
+        margin-right: 0.6em;
+    }
+
+    [dir="rtl"] & {
+        margin-left: 0.6em;
+    }
+
+    polyline {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.2;
+        vector-effect: non-scaling-stroke;
+    }
+}
+
+.playerStats-graph-area {
+    fill: currentColor;
+    opacity: 0.35;
+}
+
+.playerStats-graph-buffer {
+    color: #5dcaa5;
+}

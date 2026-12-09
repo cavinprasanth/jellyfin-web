@@ -38,6 +38,7 @@ import {
     getBufferedRanges
 } from '../../components/htmlMediaHelper';
 import itemHelper from '../../components/itemHelper';
+import { renderStatGraph } from '../../components/playerstats/statGraph';
 import globalize from '../../lib/globalize';
 import profileBuilder, { canPlaySecondaryAudio } from '../../scripts/browserDeviceProfile';
 import { getIncludeCorsCredentials } from '../../scripts/settings/webSettings';
@@ -45,6 +46,7 @@ import { setBackdropTransparency, TRANSPARENCY_LEVEL } from '../../components/ba
 import Events from '../../utils/events.ts';
 import { includesAny } from '../../utils/container.ts';
 import { isHls } from '../../utils/mediaSource.ts';
+import { getBufferedAhead, StatHistory } from './bufferStats';
 
 const NATIVE_UNSUPPORTED_SUBTITLE_CODECS = ['ssa', 'ass', 'pgssub', 'dvdsub', 'vobsub'];
 const ASS_SUBTITLE_CODECS = ['ssa', 'ass'];
@@ -231,6 +233,25 @@ const PRIMARY_TEXT_TRACK_INDEX = 0;
 const VOBSUB_DEBAND_THRESHOLD = 64;
 const VOBSUB_DEBAND_RANGE = 15;
 const SECONDARY_TEXT_TRACK_INDEX = 1;
+const STATS_GRAPH_DURATION = 60000;
+
+function getBufferHealthStat(mediaElement, hls, history) {
+    const now = performance.now();
+    const bufferedAhead = getBufferedAhead(mediaElement);
+    const targetBuffer = hls?.config.maxBufferLength;
+    const points = history.add(now, bufferedAhead);
+    const max = Math.max(targetBuffer || 0, ...points.map(point => point.value)) * 1.1;
+
+    const graph = renderStatGraph(
+        [{ points, className: 'playerStats-graph-buffer', filled: true }],
+        { start: now - STATS_GRAPH_DURATION, end: now, max }
+    );
+
+    return {
+        label: globalize.translate('LabelBufferHealth'),
+        value: graph + bufferedAhead.toFixed(1) + (targetBuffer ? ` / ${targetBuffer} s` : ' s')
+    };
+}
 
 export class HtmlVideoPlayer {
     /**
@@ -259,6 +280,10 @@ export class HtmlVideoPlayer {
      * @type {HTMLDivElement | null | undefined}
      */
     #videoDialog;
+    /**
+     * @type {StatHistory}
+     */
+    #bufferHistory = new StatHistory(STATS_GRAPH_DURATION);
     /**
      * @type {number | undefined}
      */
@@ -600,6 +625,7 @@ export class HtmlVideoPlayer {
         destroyHlsPlayer(this);
         destroyFlvPlayer(this);
         destroyCastPlayer(this);
+        this.#bufferHistory = new StatHistory(STATS_GRAPH_DURATION);
 
         let secondaryTrackValid = true;
 
@@ -2320,6 +2346,8 @@ export class HtmlVideoPlayer {
                 value: mediaInfos.join('  ')
             });
         }
+
+        mediaCategory.stats.push(getBufferHealthStat(mediaElement, this._hlsPlayer, this.#bufferHistory));
 
         const videoCategory = {
             stats: [],
